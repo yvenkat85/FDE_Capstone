@@ -1,0 +1,8 @@
+@if (!isSignIn()) {
+  <header class="app-header">
+    <h1>PlayClay · Lead Analysis</h1>
+  </header>
+}
+<main [class.sign-in-main]="isSignIn()">
+  <router-outlet />
+</main>

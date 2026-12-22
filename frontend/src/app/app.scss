@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2933;
+  background: #fff;
+}
+
+.app-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #d9d3c9;
+  background: #fff;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+main {
+  padding: 1.5rem;
+}
+
+.sign-in-main {
+  padding: 0;
+}

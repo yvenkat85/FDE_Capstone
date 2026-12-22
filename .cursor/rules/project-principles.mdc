@@ -1,0 +1,280 @@
+---
+description: Project principles, engineering standards, Real-Time data policy, security rules, AI usage guidelines, and Definition of Done for FDE Capstone Lead Analysis
+alwaysApply: true
+---
+
+# Project Principles — FDE Capstone: Lead Analysis
+
+| Field | Value |
+|---|---|
+| Repository | `FDE_PROJECT.git` |
+| Owner | Abdul Khadar |
+| Project Management | Zoho Projects |
+| Source Control | GitHub |
+| Status | Draft / In Review |
+| Version | 1.1 |
+| Last Updated | 2026-12-16 |
+
+## 1. Product Context
+
+The FDE Capstone project aims to build a Lead Analysis application that helps sales representatives understand lead quality, review lead information, and identify the most appropriate next action before contacting a lead.
+
+The application will demonstrate lead analysis functionality using Real-Time lead information and activity data. Real-Time data will be generated or provided during the working session and used temporarily for application development and demonstration.
+
+Real-Time data must remain session-scoped and must not be permanently stored in MongoDB, files, logs, browser storage or other persistent storage.
+
+The application calculates deterministic lead fit and activity assessments and provides AI-assisted summaries, risks and recommended next actions according to the approved project requirements.
+
+Every AI-generated statement must be traceable to its source data. When information is missing or insufficient, the application must clearly communicate the limitation rather than generate unsupported information.
+
+**Primary users:**
+
+- Sales Representatives: Review leads, understand lead quality, and identify next actions.
+- Managers: Review lead quality and coach sales representatives.
+- Marketing Operations: Evaluate lead sources and review incorrect AI-generated statements.
+
+**Product outcome:**
+
+Provide a single Lead Analysis page for each lead, with six independent sections:
+
+1. Lead Snapshot
+2. ICP Fit
+3. Activity
+4. AI Summary
+5. Risks and Gaps
+6. Next Best Action
+
+The application is intended for FDE Capstone demonstration purposes and will run locally on the developer's machine. Production deployment is outside the current project scope.
+
+## 2. Technology Stack
+
+| Layer | Technology | Version | Notes |
+|---|---|---|---|
+| Frontend | Angular | 20 | Component-based architecture |
+| Backend | Python services | 3.13 | API integration and business logic; Lambda-compatible where required |
+| Data | Real-Time data | N/A | Temporary, session-scoped data; no permanent storage |
+| AI Development | Cursor | Current access | AI-assisted development and code generation |
+| AI Runtime | TBD | TBD | Application runtime AI integration requires confirmation |
+| API Integration | PlayClay APIs | As documented | Authentication, leads and activities; subject to demo scope |
+| Project Management | Zoho Projects | Current | Epics, user stories, tasks and reviews |
+| Source Control | GitHub | Current | Repository, branches and pull requests |
+| CI/CD | GitHub Actions | Current | Automated CI and build verification |
+| Hosting | Localhost | N/A | Demo-only execution |
+| Runtime | Node.js | Compatible with Angular 20 | Frontend development and builds |
+
+Technology versions and service configurations must be confirmed before implementation.
+
+## 3. Engineering Standards
+
+### 3.1 Code Organization
+
+- Follow a modular and maintainable architecture.
+- Keep frontend components, services, models and routing separate.
+- Separate backend API handlers, business logic, integrations and data-access layers.
+- Use reusable components and services wherever appropriate.
+- Follow the agreed project folder structure and coding conventions.
+- Avoid duplicating business logic across frontend and backend.
+
+### 3.2 Code Style
+
+- Angular: Follow Angular style guidelines and use the configured ESLint and Prettier rules.
+- Python: Follow PEP 8 and use Ruff for linting and formatting.
+- Use meaningful names for classes, methods, variables and files.
+- Keep functions focused on a single responsibility.
+- Add comments and documentation for complex business logic.
+
+### 3.3 Zoho Projects — Project Management
+
+- Zoho Projects is the single source of truth for project epics, user stories and implementation tasks.
+- Every implementation task must be associated with an appropriate user story.
+- Every user story must contain clear acceptance criteria.
+- Developers must review the acceptance criteria before starting implementation.
+- Update task status as work progresses.
+- Record blockers, technical dependencies and implementation notes in Zoho Projects.
+- Completed stories must undergo review and validation before closure.
+
+### 3.4 GitHub — Source Control
+
+- GitHub is the single source of truth for application source code.
+- Use feature branches for development.
+- Do not commit directly to the main branch.
+- Use descriptive commit messages.
+- Create pull requests for code changes.
+- Reference the corresponding Zoho Projects story or task ID in commits and pull requests.
+- Require code review before merging.
+- Keep commits focused on individual changes.
+
+Suggested branch naming:
+
+- `main` — Stable and reviewed code.
+- `develop` — Integration branch, if required.
+- `feature/FD1-T1-sign-in`
+- `feature/FD1-T9-ai-summary`
+- `bugfix/FD1-T4-api-error-handling`
+
+Suggested commit format:
+
+`feat(FD1-T9): implement grounded AI summary`
+
+### 3.5 API Integration
+
+- Use official PlayClay API documentation as the integration reference.
+- Do not invent API endpoints, request parameters, response fields or authentication mechanisms.
+- Keep API URLs and configuration in environment-specific configuration files.
+- Handle authentication failures, authorization failures, timeouts and unavailable services gracefully.
+- Validate API responses before processing them.
+- Do not fabricate missing lead information or activity history.
+- Use typed interfaces and models in Angular.
+- Keep API integration logic inside reusable services.
+- Use Real-Time API responses for local demonstration when actual API integration is unavailable or not approved.
+
+### 3.6 Real-Time Data Management
+
+- Use Real-Time lead information and activity data for development and demonstrations.
+- Real-Time data may be generated or provided during the working session.
+- Data must be used only for the active session and current demonstration.
+- Do not permanently store Real-Time data in MongoDB or any other persistent database.
+- Do not write Real-Time data to local files, browser storage, logs or GitHub repositories.
+- Use in-memory objects or temporary runtime data structures.
+- Clear temporary data when the session or demonstration ends.
+- Do not use actual customer information or personal data.
+- Clearly distinguish Real-Time data from real PlayClay API responses.
+
+### 3.7 Testing
+
+- Write tests based on user-story acceptance criteria.
+- Every requirement ID must have at least one corresponding test.
+- Target minimum test coverage: 90%.
+- Frontend: Angular unit tests and integration tests.
+- Backend: Python unit tests and API integration tests.
+- Test API success, failure, timeout and empty-response scenarios.
+- Use Real-Time data for automated tests.
+- Do not skip or disable tests to make a build pass.
+
+### 3.8 Security and Privacy
+
+- Never hardcode credentials, API keys, bearer tokens or passwords.
+- Use environment variables or an approved secrets-management mechanism.
+- Never expose authentication tokens in frontend logs or browser storage.
+- Do not send personal data to unapproved external services.
+- Validate all incoming API requests.
+- Never use real customer or personal data in test fixtures.
+- Ensure sensitive information is excluded from application logs.
+- Do not persist session-scoped Real-Time data.
+- Do not commit temporary session data to GitHub.
+
+### 3.9 Observability
+
+- Use structured application logging.
+- Include request or correlation IDs where applicable.
+- Log API failures, processing errors and execution details without personal data.
+- For local execution, use readable console logs.
+- Never log secrets, access tokens, Real-Time lead records or sensitive customer information.
+
+## 4. AI Usage Rules
+
+### Approved AI Development Tool
+
+- Cursor (using the available developer access).
+
+### AI Development Guidelines
+
+- AI agents must read this file before making code changes.
+- AI agents must refer to the relevant Zoho Projects user story and acceptance criteria.
+- Cursor-generated code must follow the existing project architecture.
+- AI agents must not invent API contracts or business requirements.
+- AI-generated code must include appropriate tests.
+- Every AI-assisted pull request must include the `ai-assisted` label and must record the tool, the model, the spec task, and what the human changed.
+- A named human reviewer must review and approve all AI-generated changes.
+- No AI-generated code may be automatically merged without human approval.
+
+### AI Runtime Guidelines
+
+- Cursor is used as a development assistant and is not assumed to be the application's runtime AI service.
+- The application's AI runtime model or integration must be confirmed before implementation.
+- AI analysis must use only the approved Real-Time or permitted source data.
+- AI-generated statements must be grounded in available source data.
+- Missing information must never be fabricated.
+- AI processing must not permanently store session-scoped Real-Time data.
+
+## 5. Commands
+
+Commands must be aligned with the final repository structure and package scripts.
+
+| Purpose | Frontend | Backend |
+|---|---|---|
+| Install | `npm ci` | `pip install -r requirements.txt` |
+| Run locally | `npm start` | `python -m <application_entrypoint>` |
+| Run tests | `npm test` | `pytest` |
+| Lint | `npm run lint` | `ruff check .` |
+| Format | `npx prettier --write .` | `ruff format .` |
+| Build | `npm run build` | `python -m compileall .` |
+
+Replace the backend entry point and adjust package scripts to match the actual implementation.
+
+## 6. CI/CD Principles
+
+GitHub Actions is the approved CI/CD platform.
+
+### Continuous Integration
+
+Every pull request and push to the main development branches must trigger automated checks.
+
+The pipeline must:
+
+1. Check out the repository.
+2. Set up the required Node.js and Python versions.
+3. Install frontend and backend dependencies.
+4. Run frontend linting.
+5. Run backend linting.
+6. Execute frontend unit tests.
+7. Execute backend unit tests.
+8. Validate the frontend production build.
+9. Validate backend Python syntax and tests.
+10. Report the final pipeline status.
+
+### Continuous Delivery / Deployment
+
+- The application is intended to run on localhost only.
+- GitHub Actions must not deploy the application to AWS or any external hosting provider.
+- No automatic production deployment is permitted.
+- Successful CI builds must be available for review.
+- Local execution and demonstration must be performed by developers.
+
+## 7. Never
+
+- Never push directly to `main`.
+- Never deploy to production or external hosting.
+- Never expose the application publicly for the current demo scope.
+- Never run destructive operations against shared databases.
+- Never commit secrets, credentials or API tokens.
+- Never send personal data outside approved environments.
+- Never permanently store session-scoped Real-Time data.
+- Never fabricate API responses, lead information or AI-generated facts.
+- Never skip tests or quality gates to make a build pass.
+- Never merge pull requests without human review.
+- Never implement functionality that is not covered by an approved requirement or documented technical decision without clarification.
+- Never close a Zoho task without validating its acceptance criteria.
+
+## 8. Definition of Done
+
+A user story is considered complete only when:
+
+1. All acceptance criteria are implemented.
+2. Code follows the agreed engineering standards.
+3. Relevant unit and integration tests pass.
+4. Required test coverage is maintained.
+5. No critical linting or build errors remain.
+6. Code is committed and pushed to the appropriate GitHub branch.
+7. A pull request has been reviewed and approved.
+8. The implementation is validated locally.
+9. Real-Time data is used according to the session-only data policy.
+10. No session-scoped Real-Time data is permanently stored.
+11. The corresponding Zoho Projects task is updated with implementation details.
+12. The story is ready for demonstration.
+
+## 9. Change Log
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-16 | Abdul Khadar | Updated AI development tool, Real-Time data handling and session-only data policy |

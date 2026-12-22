@@ -1,0 +1,60 @@
+<section class="analysis-page">
+  <p class="back"><a [routerLink]="['/leads', id()]">Back to lead details</a></p>
+
+  @if (loading()) {
+    <p class="muted">Loading analysis…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (analysis(); as current) {
+    <header class="hero">
+      <div>
+        <h2>Lead Analysis</h2>
+        <p class="meta">
+          <span>{{ current.lead.name }}</span>
+          @if (current.lead.company) {
+            <span>{{ current.lead.company }}</span>
+          }
+          @if (current.lead.status) {
+            <span class="status">{{ current.lead.status }}</span>
+          }
+        </p>
+        <p class="muted">ICP rules {{ current.rulesVersion }}</p>
+      </div>
+    </header>
+
+    <div class="sections">
+      <app-snapshot-section
+        [status]="current.snapshot.status"
+        [source]="current.snapshot.source"
+        [owner]="current.snapshot.owner"
+        [leadAgeDays]="current.snapshot.leadAgeDays"
+        [completenessPercent]="current.snapshot.completenessPercent"
+        [missingFields]="current.snapshot.missingFields"
+      />
+      <app-fit-section
+        [label]="current.fit.label"
+        [score]="current.fit.score"
+        [rulesVersion]="current.fit.rulesVersion"
+        [criteria]="current.fit.criteria"
+      />
+      <app-activity-section
+        [activities]="current.activity.activities"
+        [error]="current.activity.error"
+      />
+      <app-ai-summary-section
+        [error]="current.aiSummary.error"
+        [statements]="current.aiSummary.statements"
+      />
+      <app-risks-section [error]="current.risks.error" [statements]="current.risks.statements" />
+      <app-next-best-action-section
+        [error]="current.nextBestAction.error"
+        [label]="current.nextBestAction.action?.label ?? null"
+        [reason]="current.nextBestAction.action?.reason ?? null"
+        [sourceIds]="current.nextBestAction.action?.sourceIds ?? []"
+        [decision]="current.nextBestAction.decision"
+        [saveError]="decisionError()"
+        (decide)="decide($event)"
+      />
+    </div>
+  }
+</section>

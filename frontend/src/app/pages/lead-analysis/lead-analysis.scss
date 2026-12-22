@@ -1,0 +1,52 @@
+.analysis-page {
+  background: #fff;
+}
+
+.back {
+  margin: 0 0 1rem;
+}
+
+.back a {
+  color: #1d4e89;
+}
+
+.hero {
+  margin-bottom: 1.25rem;
+}
+
+h2 {
+  margin: 0;
+  color: #1f2933;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  color: #4b5563;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #e8f1fb;
+  color: #1d4e89;
+  font-size: 0.8rem;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.muted,
+.error {
+  margin: 0.8rem 0;
+}
+
+.error {
+  color: #9b2c2c;
+}

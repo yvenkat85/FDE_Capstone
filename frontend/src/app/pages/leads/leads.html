@@ -1,0 +1,74 @@
+<section class="leads">
+  <div class="toolbar">
+    <h2>List of Leads <span class="count">{{ total() ?? '' }}</span></h2>
+  </div>
+
+  <div class="filters">
+    <input
+      type="search"
+      placeholder="Enter the Name"
+      [ngModel]="nameQuery()"
+      (ngModelChange)="nameQuery.set($event)"
+    />
+    <input
+      type="search"
+      placeholder="Enter the Company"
+      [ngModel]="companyQuery()"
+      (ngModelChange)="companyQuery.set($event)"
+    />
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Loading leads…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (leads().length === 0) {
+    <p class="empty">There are no leads to show</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Enquiry Source</th>
+            <th>Lead Status</th>
+            <th>Lead Owner</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lead of visibleLeads(); track lead.id) {
+            <tr
+              class="row"
+              tabindex="0"
+              [attr.data-lead-id]="lead.id"
+              (click)="open(lead)"
+              (keydown.enter)="open(lead)"
+            >
+              <td class="name">{{ lead.name }}</td>
+              <td>{{ lead.company }}</td>
+              <td>{{ lead.email }}</td>
+              <td>{{ lead.phone }}</td>
+              <td>{{ lead.source }}</td>
+              <td>
+                @if (lead.status) {
+                  <span class="status">{{ lead.status }}</span>
+                }
+              </td>
+              <td>{{ lead.owner }}</td>
+              <td>{{ lead.createdDate | date: 'mediumDate' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" (click)="previous()" [disabled]="offset() === 0">Previous</button>
+      <span>{{ rangeLabel() }}</span>
+      <button type="button" (click)="next()" [disabled]="!hasNext()">Next</button>
+    </div>
+  }
+</section>

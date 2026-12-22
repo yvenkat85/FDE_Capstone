@@ -1,0 +1,82 @@
+<section class="details-page">
+  <p class="back"><a routerLink="/leads">Back to leads</a></p>
+
+  @if (leadLoading()) {
+    <p class="muted">Loading lead…</p>
+  } @else if (leadError()) {
+    <p class="error" role="alert">{{ leadError() }}</p>
+  } @else if (lead(); as current) {
+    <header class="hero">
+      <div>
+        <h2>{{ current.name }}</h2>
+        <p class="meta">
+          @if (current.company) {
+            <span>{{ current.company }}</span>
+          }
+          @if (current.status) {
+            <span class="status">{{ current.status }}</span>
+          }
+        </p>
+      </div>
+      <button type="button" class="analyse" (click)="analyse()">Analyse lead</button>
+    </header>
+
+    <dl class="fields">
+      <div>
+        <dt>Company</dt>
+        <dd>{{ current.company }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ current.email }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ current.phone }}</dd>
+      </div>
+      <div>
+        <dt>Enquiry Source</dt>
+        <dd>{{ current.source }}</dd>
+      </div>
+      <div>
+        <dt>Lead Status</dt>
+        <dd>{{ current.status }}</dd>
+      </div>
+      <div>
+        <dt>Lead Owner</dt>
+        <dd>{{ current.owner }}</dd>
+      </div>
+      <div>
+        <dt>Created</dt>
+        <dd>{{ current.createdDate | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>Last modified</dt>
+        <dd>{{ current.lastModified | date: 'medium' }}</dd>
+      </div>
+    </dl>
+
+    <section class="history">
+      <h3>Activity history</h3>
+      @if (activitiesLoading()) {
+        <p class="muted">Loading activities…</p>
+      } @else if (activitiesError()) {
+        <p class="error" role="alert">{{ activitiesError() }}</p>
+      } @else if (activities().length === 0) {
+        <p class="empty">There is no activity</p>
+      } @else {
+        <ul>
+          @for (activity of activities(); track activity.id) {
+            <li>
+              @if (activity.type) {
+                <span class="status">{{ activity.type }}</span>
+              }
+              <span>{{ activity.occurredAt | date: 'medium' }}</span>
+              <span>{{ activity.subject }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

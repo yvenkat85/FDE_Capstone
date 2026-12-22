@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import { filter, finalize, map, startWith } from 'rxjs';
+import { SessionService } from './services/session.service';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +12,7 @@ import { filter, map, startWith } from 'rxjs';
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
   readonly isSignIn = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -19,4 +21,11 @@ export class App {
     ),
     { initialValue: true },
   );
+
+  signOut(): void {
+    this.session
+      .signOut()
+      .pipe(finalize(() => void this.router.navigateByUrl('/sign-in')))
+      .subscribe({ error: () => undefined });
+  }
 }

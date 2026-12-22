@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-
 import { LeadActivity } from '../models/lead';
 
 @Component({
@@ -10,7 +9,7 @@ import { LeadActivity } from '../models/lead';
     <section class="section-card">
       <h3>Activity</h3>
       @if (loading()) {
-        <p class="muted">Loading activity…</p>
+        <p class="muted">Loading activity...</p>
       } @else if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       } @else if (activities().length === 0) {
@@ -19,11 +18,16 @@ import { LeadActivity } from '../models/lead';
         <ul>
           @for (activity of activities(); track activity.id) {
             <li>
-              @if (activity.type) {
-                <span class="status">{{ activity.type }}</span>
-              }
-              <span>{{ activity.occurredAt | date: 'medium' }}</span>
-              <span>{{ activity.subject }}</span>
+              <span class="dot"></span>
+              <div class="body">
+                <span>{{ activity.subject }}</span>
+                <small>
+                  @if (activity.type) {
+                    {{ activity.type }} ·
+                  }
+                  {{ activity.occurredAt | date: 'd MMM y' }}
+                </small>
+              </div>
             </li>
           }
         </ul>
@@ -31,6 +35,32 @@ import { LeadActivity } from '../models/lead';
     </section>
   `,
   styleUrl: './section-card.scss',
+  styles: [
+    `
+      li {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        border-bottom: 0;
+        padding: 0.35rem 0;
+      }
+      .dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-top: 0.4rem;
+        border-radius: 50%;
+        background: #2f4cc0;
+      }
+      .body {
+        display: flex;
+        flex-direction: column;
+      }
+      small {
+        color: #6b6b72;
+        font-size: 0.72rem;
+      }
+    `,
+  ],
 })
 export class ActivitySection {
   readonly activities = input<LeadActivity[]>([]);

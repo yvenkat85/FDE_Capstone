@@ -1,82 +1,149 @@
 <section class="details-page">
-  <p class="back"><a routerLink="/leads">Back to leads</a></p>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/leads">Leads</a>
+    @if (lead(); as current) {
+      <span class="sep">&rsaquo;</span>
+      <strong>{{ current.name }}</strong>
+    }
+  </nav>
 
   @if (leadLoading()) {
-    <p class="muted">Loading lead…</p>
+    <p class="muted">Loading lead...</p>
   } @else if (leadError()) {
     <p class="error" role="alert">{{ leadError() }}</p>
   } @else if (lead(); as current) {
-    <header class="hero">
-      <div>
-        <h2>{{ current.name }}</h2>
-        <p class="meta">
-          @if (current.company) {
-            <span>{{ current.company }}</span>
-          }
-          @if (current.status) {
-            <span class="status">{{ current.status }}</span>
-          }
-        </p>
+    <header class="card hero">
+      <div class="identity">
+        <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+        <div>
+          <h2>{{ current.name }}</h2>
+          <p class="chips">
+            @if (current.status) {
+              <span class="chip status-chip">&bull; {{ current.status }}</span>
+            }
+            @if (current.source) {
+              <span class="chip">&bull; {{ current.source }}</span>
+            }
+          </p>
+          <p class="contact">
+            @if (current.company) {
+              <span>&#127970; {{ current.company }}</span>
+            }
+            @if (current.email) {
+              <span>&#9993; {{ current.email }}</span>
+            }
+            @if (current.phone) {
+              <span>&#9742; {{ current.phone }}</span>
+            }
+          </p>
+        </div>
       </div>
       <button type="button" class="analyse" (click)="analyse()">Analyse lead</button>
     </header>
 
-    <dl class="fields">
-      <div>
-        <dt>Company</dt>
-        <dd>{{ current.company }}</dd>
-      </div>
-      <div>
-        <dt>Email</dt>
-        <dd>{{ current.email }}</dd>
-      </div>
-      <div>
-        <dt>Phone</dt>
-        <dd>{{ current.phone }}</dd>
-      </div>
-      <div>
-        <dt>Enquiry Source</dt>
-        <dd>{{ current.source }}</dd>
-      </div>
-      <div>
-        <dt>Lead Status</dt>
-        <dd>{{ current.status }}</dd>
-      </div>
-      <div>
-        <dt>Lead Owner</dt>
-        <dd>{{ current.owner }}</dd>
-      </div>
-      <div>
-        <dt>Created</dt>
-        <dd>{{ current.createdDate | date: 'medium' }}</dd>
-      </div>
-      <div>
-        <dt>Last modified</dt>
-        <dd>{{ current.lastModified | date: 'medium' }}</dd>
-      </div>
-    </dl>
-
-    <section class="history">
-      <h3>Activity history</h3>
-      @if (activitiesLoading()) {
-        <p class="muted">Loading activities…</p>
-      } @else if (activitiesError()) {
-        <p class="error" role="alert">{{ activitiesError() }}</p>
-      } @else if (activities().length === 0) {
-        <p class="empty">There is no activity</p>
-      } @else {
-        <ul>
-          @for (activity of activities(); track activity.id) {
-            <li>
-              @if (activity.type) {
-                <span class="status">{{ activity.type }}</span>
-              }
-              <span>{{ activity.occurredAt | date: 'medium' }}</span>
-              <span>{{ activity.subject }}</span>
-            </li>
-          }
-        </ul>
+    <ol class="card stages" aria-label="Lead stage">
+      @for (stage of stages; track stage; let i = $index) {
+        <li [class.active]="i === stageIndex()">{{ stage }}</li>
       }
-    </section>
+    </ol>
+
+    <div class="stats">
+      <div class="card stat">
+        <span class="label">Status</span>
+        <strong>{{ current.status || '—' }}</strong>
+        <small>{{ current.source || 'No source' }}</small>
+      </div>
+      <div class="card stat">
+        <span class="label">Days as lead</span>
+        <strong>{{ daysAsLead() ?? '—' }}</strong>
+        <small>
+          @if (current.createdDate) {
+            since {{ current.createdDate | date: 'MM-dd-yyyy' }}
+          } @else {
+            Created date not set
+          }
+        </small>
+      </div>
+      <div class="card stat">
+        <span class="label">Activities</span>
+        <strong class="accent">{{ activities().length }}</strong>
+        <small>Logged in PlayClay</small>
+      </div>
+      <div class="card stat">
+        <span class="label">Last activity</span>
+        <strong>
+          @if (lastActivity(); as last) {
+            {{ last | date: 'MM-dd-yyyy' }}
+          } @else {
+            Never
+          }
+        </strong>
+        <small>{{ lastActivity() ? 'Most recent activity' : 'Nothing logged yet' }}</small>
+      </div>
+    </div>
+
+    <div class="columns">
+      <section class="card about">
+        <h3>About</h3>
+        <dl>
+          @for (field of filledFields(); track field.label) {
+            <div>
+              <dt>{{ field.label }}</dt>
+              <dd>{{ field.value }}</dd>
+            </div>
+          }
+          @if (showEmpty()) {
+            @for (field of emptyFields(); track field.label) {
+              <div>
+                <dt>{{ field.label }}</dt>
+                <dd class="blank">—</dd>
+              </div>
+            }
+          }
+        </dl>
+        @if (emptyFields().length > 0) {
+          <button type="button" class="link" (click)="showEmpty.set(!showEmpty())">
+            {{ showEmpty() ? 'Hide' : 'Show' }} {{ emptyFields().length }} empty fields
+          </button>
+        }
+      </section>
+
+      <section class="card history">
+        <div class="tabs">
+          <h3 class="tab active">Timeline</h3>
+          <span class="tab">Activities <span class="count">{{ activities().length }}</span></span>
+        </div>
+        @if (activitiesLoading()) {
+          <p class="muted">Loading activities...</p>
+        } @else if (activitiesError()) {
+          <p class="error" role="alert">{{ activitiesError() }}</p>
+        } @else {
+          @if (activities().length === 0) {
+            <p class="empty">There is no activity</p>
+          }
+          <ul>
+            @for (activity of activities(); track activity.id) {
+              <li>
+                <span class="icon" aria-hidden="true">&#9679;</span>
+                <div class="body">
+                  <strong>{{ activity.subject || activity.type || 'Activity' }}</strong>
+                  @if (activity.type && activity.subject) {
+                    <small>{{ activity.type }}</small>
+                  }
+                </div>
+                <time>{{ activity.occurredAt | date: 'MM-dd-yyyy' }}</time>
+              </li>
+            }
+            @if (current.createdDate) {
+              <li>
+                <span class="icon" aria-hidden="true">&#128196;</span>
+                <div class="body"><strong>Lead created</strong></div>
+                <time>{{ current.createdDate | date: 'MM-dd-yyyy' }}</time>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
   }
 </section>

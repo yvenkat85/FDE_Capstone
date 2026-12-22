@@ -1,63 +1,124 @@
-.section-card {
-  padding: 1rem;
-  border: 1px solid #e5e7eb;
-  background: #fff;
+:host {
+  display: block;
 }
-
+.section-card {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #e3e3e6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.85rem;
+}
 h3 {
   margin: 0 0 0.75rem;
-  color: #1f2933;
-  font-size: 1rem;
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
-
+p {
+  margin: 0 0 0.5rem;
+}
 .muted,
 .empty,
 .error {
   margin: 0;
 }
-
+.empty,
+.muted {
+  color: #6b6b72;
+}
 .error {
   color: #9b2c2c;
 }
-
 dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem 1rem;
   margin: 0;
 }
-
 dt {
-  color: #6b7280;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  color: #6b6b72;
+  font-size: 0.7rem;
 }
-
 dd {
-  margin: 0.25rem 0 0;
+  margin: 0.15rem 0 0;
+  color: #111;
+  font-weight: 500;
 }
-
 ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-
 li {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.55rem 0;
   border-bottom: 1px solid #eef0f3;
 }
-
+li:last-child {
+  border-bottom: 0;
+}
 .status {
   display: inline-block;
-  padding: 0.15rem 0.55rem;
+  padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: #e8f1fb;
-  color: #1d4e89;
-  font-size: 0.8rem;
+  background: #e8eefc;
+  color: #2f4cc0;
+  font-size: 0.72rem;
+}
+.completeness {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #f1d9a8;
+  border-radius: 8px;
+  background: #fff7e6;
+}
+.completeness .bar {
+  height: 6px;
+  margin: 0.4rem 0;
+  border-radius: 3px;
+  background: #eadfca;
+  overflow: hidden;
+}
+.completeness .bar span {
+  display: block;
+  height: 100%;
+  background: #e8960c;
+}
+.completeness strong.percent {
+  color: #b45309;
+}
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.action .title {
+  margin: 0.15rem 0;
+  color: #111;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.buttons {
+  display: flex;
+  gap: 0.6rem;
+}
+.buttons button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid #d5d5da;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.buttons button.primary {
+  border-color: #2f4cc0;
+  background: #2f4cc0;
+  color: #fff;
 }

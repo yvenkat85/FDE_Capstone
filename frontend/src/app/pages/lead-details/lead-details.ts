@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { LeadActivity, LeadDetails } from '../../models/lead';
@@ -26,6 +26,74 @@ export class LeadDetailsPage implements OnInit {
   readonly activities = signal<LeadActivity[]>([]);
   readonly activitiesLoading = signal(true);
   readonly activitiesError = signal<string | null>(null);
+  readonly showEmpty = signal(false);
+
+  readonly stages = ['New', 'Open', 'Working', 'Converted', 'Not Converted'];
+
+  readonly stageIndex = computed(() => {
+    const status = this.lead()?.status?.trim().toLowerCase();
+    return this.stages.findIndex((stage) => stage.toLowerCase() === status);
+  });
+
+  readonly initials = computed(() => {
+    const name = this.lead()?.name?.trim() ?? '';
+    const parts = name.split(/\s+/).filter(Boolean);
+    return parts
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  });
+
+  readonly daysAsLead = computed(() => {
+    const created = this.lead()?.createdDate;
+    if (!created) {
+      return null;
+    }
+    const time = new Date(created).getTime();
+    if (Number.isNaN(time)) {
+      return null;
+    }
+    return Math.max(0, Math.floor((Date.now() - time) / 86_400_000));
+  });
+
+  readonly lastActivity = computed(() => {
+    const times = this.activities()
+      .map((activity) => activity.occurredAt)
+      .filter((value): value is string => !!value)
+      .sort();
+    return times.length ? times[times.length - 1] : null;
+  });
+
+  private readonly aboutFields = computed(() => {
+    const lead = this.lead();
+    if (!lead) {
+      return [];
+    }
+    const created = lead.createdDate
+      ? this.datePipe.transform(lead.createdDate, 'MM-dd-yyyy')
+      : null;
+    const modified = lead.lastModified
+      ? this.datePipe.transform(lead.lastModified, 'MM-dd-yyyy')
+      : null;
+    return [
+      { label: 'Company', value: lead.company },
+      { label: 'Source', value: lead.source },
+      { label: 'Email', value: lead.email },
+      { label: 'Phone', value: lead.phone },
+      { label: 'Created', value: created },
+      { label: 'First name', value: lead.firstName },
+      { label: 'Last name', value: lead.lastName },
+      { label: 'Title', value: lead.title },
+      { label: 'Industry', value: lead.industry },
+      { label: 'Rating', value: lead.rating },
+      { label: 'Modified', value: modified },
+    ];
+  });
+
+  readonly filledFields = computed(() => this.aboutFields().filter((field) => !!field.value));
+  readonly emptyFields = computed(() => this.aboutFields().filter((field) => !field.value));
+
+  private readonly datePipe = new DatePipe('en-US');
 
   ngOnInit(): void {
     const leadId = this.id();

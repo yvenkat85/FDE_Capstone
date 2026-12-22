@@ -1,7 +1,5 @@
 @if (!isSignIn()) {
-  <header class="app-header">
-    <h1>PlayClay · Lead Analysis</h1>
-  </header>
+  <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
 }
 <main [class.sign-in-main]="isSignIn()">
   <router-outlet />

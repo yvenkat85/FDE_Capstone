@@ -6,23 +6,24 @@ import { Component, input, output } from '@angular/core';
     <section class="section-card">
       <h3>Next best action</h3>
       @if (loading()) {
-        <p class="muted">Loading next best action…</p>
+        <p class="muted">Loading next best action...</p>
       } @else if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       } @else if (label()) {
-        <p>
-          <strong>{{ label() }}</strong>
-        </p>
-        <p>{{ reason() }}</p>
-        <p class="status">{{ sourceIds().join(', ') }}</p>
-        @if (decision()) {
-          <p>Your decision: {{ decision() }}</p>
-        } @else {
-          <p>
-            <button type="button" (click)="decide.emit('accept')">Accept</button>
-            <button type="button" (click)="decide.emit('dismiss')">Dismiss</button>
-          </p>
-        }
+        <div class="action">
+          <div>
+            <p class="title">{{ label() }}</p>
+            <p class="muted">{{ reason() }} <span class="status">{{ sourceIds().join(', ') }}</span></p>
+          </div>
+          @if (decision()) {
+            <p>Your decision: {{ decision() }}</p>
+          } @else {
+            <div class="buttons">
+              <button type="button" (click)="decide.emit('dismiss')">Dismiss</button>
+              <button type="button" class="primary" (click)="decide.emit('accept')">Accept</button>
+            </div>
+          }
+        </div>
         @if (saveError()) {
           <p class="error" role="alert">{{ saveError() }}</p>
         }

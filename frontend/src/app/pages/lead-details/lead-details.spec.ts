@@ -68,11 +68,21 @@ describe('LeadDetailsPage', () => {
     http.expectOne('/api/leads/lead-complete/activities').flush({ activities: [] });
     fixture.detectChanges();
 
+    const controls = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button, a'),
+    )
+      .map((element) => element.textContent ?? '')
+      .join(' ')
+      .toLowerCase();
+    expect(controls).not.toContain('edit');
+    expect(controls).not.toContain('convert');
+    expect(controls).not.toContain('log activity');
+    expect(controls).not.toContain('quote');
     const text = ((fixture.nativeElement as HTMLElement).textContent ?? '').toLowerCase();
-    expect(text).not.toContain('edit');
-    expect(text).not.toContain('convert');
     expect(text).not.toContain('log activity');
-    expect(text).not.toContain('quote');
+    expect(text).not.toContain('new quote');
+    expect(text).not.toContain('rep one');
+    expect(text).not.toContain('1 of');
     expect((fixture.nativeElement as HTMLElement).querySelector('input, textarea, select')).toBeNull();
   });
 

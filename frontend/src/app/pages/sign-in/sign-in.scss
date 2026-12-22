@@ -1,66 +1,120 @@
 :host {
-  display: flex;
-  justify-content: center;
+  display: block;
   min-height: 100vh;
-  background: #fff;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.sign-in {
-  width: min(100%, 34rem);
-  padding: 4.5rem 1.5rem 2rem;
-}
-
-h1 {
-  margin: 0 0 0.6rem;
+  font-family: Roboto, Arial, Helvetica, sans-serif;
   color: #12324d;
-  font-size: 2.4rem;
+}
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+.brand-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.75rem;
+  background: #eff2ff;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.logo-mark {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.logo-text {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #12324d;
+}
+.promo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 28rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.promo h2 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
   font-weight: 700;
 }
-
-.subtitle {
-  margin: 0 0 2.2rem;
-  color: #b0b0b0;
-  font-size: 1.15rem;
+.promo p {
+  margin: 0 0 2.5rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
-
+.illustration {
+  width: 100%;
+  height: auto;
+}
+.form-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3rem 1.5rem 2rem;
+  background: #fff;
+}
+.sign-in {
+  width: min(100%, 22.5rem);
+  margin-top: 1rem;
+}
+h1 {
+  margin: 0 0 0.5rem;
+  color: #12324d;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+.subtitle {
+  margin: 0 0 1.6rem;
+  color: #a9a29c;
+  font-size: 0.95rem;
+}
 .notice {
   margin: 0 0 1rem;
   color: #9b2c2c;
+  font-size: 0.9rem;
 }
-
 form {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1rem;
 }
-
 input {
   width: 100%;
   box-sizing: border-box;
-  padding: 1rem 1.1rem;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
-  font-size: 1rem;
+  height: 2.9rem;
+  padding: 0 1rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
   color: #333;
 }
-
-input::placeholder {
-  color: #9a9a9a;
+input:focus {
+  outline: none;
+  border-color: #12324d;
 }
-
+input::placeholder {
+  color: #7d7d7d;
+}
 .password-field {
   position: relative;
 }
-
 .password-field input {
   padding-right: 3rem;
 }
-
 .toggle {
   position: absolute;
   top: 50%;
-  right: 0.7rem;
+  right: 0.6rem;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -68,44 +122,82 @@ input::placeholder {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #222;
+  color: #111;
   transform: translateY(-50%);
   cursor: pointer;
 }
-
 .toggle svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.1rem;
+  height: 1.1rem;
 }
-
 .forgot {
   align-self: flex-end;
+  margin: 0.4rem 0;
   color: #12324d;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: underline;
 }
-
 .submit {
   width: 100%;
-  margin-top: 0.4rem;
-  padding: 0.95rem 1rem;
+  height: 2.6rem;
   border: 0;
-  border-radius: 6px;
-  background: #8d8d8d;
+  border-radius: 4px;
+  background: #808080;
   color: #fff;
-  font-size: 1.15rem;
+  font: inherit;
+  font-size: 0.95rem;
   cursor: pointer;
 }
-
+.submit:hover:not(:disabled) {
+  background: #6e6e6e;
+}
 .submit:disabled {
   opacity: 0.75;
   cursor: default;
 }
-
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0;
+  color: #777;
+  font-size: 0.8rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ccc;
+}
+.signup {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.signup a {
+  margin-left: 0.4rem;
+  color: #f2672a;
+  text-decoration: underline;
+}
+.copyright {
+  color: #999;
+  font-size: 0.7rem;
+  text-align: center;
+}
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .brand-panel {
+    display: none;
+  }
 }

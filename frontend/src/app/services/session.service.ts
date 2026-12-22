@@ -22,6 +22,10 @@ export class SessionService {
     );
   }
 
+  signOut(): Observable<unknown> {
+    return this.http.delete('/api/session', { withCredentials: true });
+  }
+
   isSignedIn(): Observable<boolean> {
     return this.current().pipe(map((session) => session?.signedIn === true));
   }

@@ -1,12 +1,15 @@
 # Lead Analysis pipeline
 #
-# Flow:  test (frontend and backend)  ->  build  ->  deploy to GitHub Pages
+# Flow:  test (frontend and backend)  ->  build  ->  deploy backend to Render
+#        ->  deploy frontend to GitHub Pages
 # Each stage starts only if the one before it passed.
 #
-# GitHub Pages hosts the frontend only. It cannot run the Python backend.
-#
-# One-time setup (repo admin): Settings > Pages > Source = "GitHub Actions", and
-# Settings > Environments > github-pages must allow the branches named in the deploy job.
+# One-time setup:
+#   Settings > Pages > Source = "GitHub Actions"
+#   Settings > Environments > github-pages must allow the CICD-deployment branch
+#   Settings > Secrets and variables > Actions:
+#     Secret   RENDER_DEPLOY_HOOK_URL  Render service > Settings > Deploy Hook
+#     Variable RENDER_API_URL          the backend address, https://<name>.onrender.com
 name: CI
 
 # Runs on every push to any branch. A newer commit does not cancel an older run.
@@ -25,6 +28,9 @@ env:
   # The site is served from /<repo-name>/, so the build needs that base path.
   BUILD_COMMAND: npm run build -- --base-href /${{ github.event.repository.name }}/
   BUILD_ROOT: dist # folder inside APP_DIR that the build writes to
+  API_URL: ${{ vars.RENDER_API_URL }}
+  # Only this branch goes live. Keep it the same as "branch" in render.yaml.
+  GOES_LIVE: ${{ github.event_name != 'pull_request' && github.ref_name == 'CICD-deployment' }}
 
 permissions:
   contents: read
@@ -77,6 +83,8 @@ jobs:
     name: Build
     needs: [test-frontend, test-backend]
     runs-on: ubuntu-latest
+    outputs:
+      goes-live: ${{ env.GOES_LIVE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,6 +92,23 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+      - name: Point the site at the backend
+        run: |
+          url="${API_URL%/}"
+          if [ -z "$url" ]; then
+            if [ "$GOES_LIVE" = "true" ]; then
+              echo "::error::Add the variable RENDER_API_URL. See the top of ci.yml."
+              exit 1
+            fi
+            echo "RENDER_API_URL is not set. This build is not deployed, so that is fine."
+            exit 0
+          fi
+          if ! [[ "$url" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
+            echo "::error::RENDER_API_URL must look like https://<name>.onrender.com"
+            exit 1
+          fi
+          sed -i "s|name=\"api-base-url\" content=\"\"|name=\"api-base-url\" content=\"$url\"|" "$APP_DIR/src/index.html"
+          grep -qF "content=\"$url\"" "$APP_DIR/src/index.html"
       - name: Install dependencies
         working-directory: ${{ env.APP_DIR }}
         run: npm ci
@@ -103,13 +128,41 @@ jobs:
         with:
           path: ${{ steps.site.outputs.path }}
 
-  deploy:
-    name: Deploy to GitHub Pages
+  deploy-backend:
+    name: Deploy backend to Render
     needs: build
-    # Only these branches replace the live site. Pull requests and other branches stop after the build.
-    if: >-
-      github.event_name != 'pull_request' &&
-      (github.ref_name == github.event.repository.default_branch || github.ref_name == 'CICD-deployment')
+    if: needs.build.outputs.goes-live == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: render
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Start the deploy
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Add the secret RENDER_DEPLOY_HOOK_URL. See the top of ci.yml."
+            exit 1
+          fi
+          # The hook address already contains "?key=...", so the commit is added with "&".
+          curl -fsS -o /dev/null -X POST "${DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}"
+      - name: Wait until this commit is live
+        run: |
+          for attempt in $(seq 1 80); do
+            if curl -s --max-time 10 "${API_URL%/}/api/health" | grep -q "$GITHUB_SHA"; then
+              echo "The backend is live."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::This commit is not live after 20 minutes. Check the deploy log in the Render dashboard."
+          exit 1
+
+  deploy-frontend:
+    name: Deploy frontend to GitHub Pages
+    needs: deploy-backend
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -129,4 +182,4 @@ jobs:
           PAGE_URL: ${{ steps.publish.outputs.page_url }}
         run: |
           echo "Live link: $PAGE_URL"
-          printf '## Live site\n\n%s\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+          printf '## Live app\n\n%s\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

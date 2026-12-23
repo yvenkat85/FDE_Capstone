@@ -1,40 +1,145 @@
+# Lead Analysis pipeline
+#
+# Flow:  test (frontend and backend)  ->  build  ->  run on localhost
+# Each stage starts only if the one before it passed.
+#
+# Localhost only: the last stage starts the app on the GitHub runner's own localhost,
+# checks that it answers, then stops. Nothing is published.
 name: CI
 
 on:
   push:
-    branches: [main, develop, "feature/**"]
   pull_request:
+  workflow_dispatch:
+
+env:
+  APP_DIR: frontend # folder that holds package.json and package-lock.json
+  API_DIR: backend # folder that holds requirements.txt
+  NODE_VERSION: "24"
+  PYTHON_VERSION: "3.13"
+  LINT_COMMAND: npm run lint
+  TEST_COMMAND: npm test # already headless, with no watch mode
+  BUILD_COMMAND: npm run build
+  BUILD_ROOT: dist # folder inside APP_DIR that the build writes to
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  frontend:
+  test-frontend:
+    name: Test frontend
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: npm ci
+      - name: Lint
+        working-directory: ${{ env.APP_DIR }}
+        run: ${LINT_COMMAND}
+      - name: Run unit tests
+        working-directory: ${{ env.APP_DIR }}
+        run: ${TEST_COMMAND}
 
-  backend:
+  test-backend:
+    name: Test backend
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
-      - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt
-      - run: ruff check .
-      - run: python -m compileall .
-      - run: pytest
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.API_DIR }}/requirements.txt
+      - name: Install dependencies
+        working-directory: ${{ env.API_DIR }}
+        run: pip install -r requirements.txt
+      - name: Lint
+        working-directory: ${{ env.API_DIR }}
+        run: ruff check .
+      - name: Check syntax
+        working-directory: ${{ env.API_DIR }}
+        run: python -m compileall .
+      - name: Run unit tests
+        working-directory: ${{ env.API_DIR }}
+        run: pytest
+
+  build:
+    name: Build
+    needs: [test-frontend, test-backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: npm ci
+      - name: Build the app
+        working-directory: ${{ env.APP_DIR }}
+        run: ${BUILD_COMMAND}
+      - name: Keep the build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: ${{ env.APP_DIR }}/${{ env.BUILD_ROOT }}
+          if-no-files-found: error
+          retention-days: 7
+
+  run-localhost:
+    name: Run on localhost
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.API_DIR }}/requirements.txt
+      - name: Install dependencies
+        run: |
+          npm ci --prefix "$APP_DIR"
+          pip install -r "$API_DIR/requirements.txt"
+      # Same start commands as README.md. No PlayClay or OpenAI call is made.
+      - name: Start the app and check it answers
+        run: |
+          trap 'echo "--- backend log"; cat backend.log; echo "--- frontend log"; cat frontend.log' ERR
+
+          (cd "$API_DIR" && exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > backend.log 2>&1 &
+          (cd "$APP_DIR" && exec npm start) > frontend.log 2>&1 &
+
+          wait_for() { curl -s -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$1"; }
+          wait_for http://127.0.0.1:8000/api/session
+          wait_for http://localhost:4200/
+
+          check() {
+            local name=$1 expected=$2 status
+            shift 2
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$@")
+            echo "$name: expected $expected, got $status"
+            [ "$status" = "$expected" ]
+          }
+          check "Site opens" 200 http://localhost:4200/
+          check "API refuses a visitor who is not signed in" 401 http://localhost:4200/api/leads
+          check "API rejects an empty sign-in" 400 -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4200/api/session
+
+          echo "The app ran on localhost and passed all checks." >> "$GITHUB_STEP_SUMMARY"

@@ -1,82 +1,268 @@
 <section class="details-page">
-  <p class="back"><a routerLink="/leads">Back to leads</a></p>
-
   @if (leadLoading()) {
     <p class="muted">Loading lead…</p>
   } @else if (leadError()) {
     <p class="error" role="alert">{{ leadError() }}</p>
   } @else if (lead(); as current) {
+    <p class="crumb">
+      <a routerLink="/leads">Leads</a>
+      <span>›</span>
+      {{ current.name }}
+    </p>
+
     <header class="hero">
-      <div>
-        <h2>{{ current.name }}</h2>
-        <p class="meta">
-          @if (current.company) {
-            <span>{{ current.company }}</span>
-          }
-          @if (current.status) {
-            <span class="status">{{ current.status }}</span>
-          }
-        </p>
+      <div class="identity">
+        <div class="avatar">{{ initials() }}</div>
+        <div>
+          <h2>{{ current.name }}</h2>
+          <p class="badges">
+            @if (current.status) {
+              <span class="pill">{{ current.status }}</span>
+            }
+            @if (current.source) {
+              <span class="pill muted-pill">{{ current.source }}</span>
+            }
+            @if (current.rating) {
+              <span class="pill muted-pill">Rating: {{ current.rating }}</span>
+            }
+          </p>
+          <p class="contact">
+            @if (current.company) {
+              <span>{{ current.company }}</span>
+            }
+            @if (current.email) {
+              <span>{{ current.email }}</span>
+            }
+            @if (current.phone) {
+              <span>{{ current.phone }}</span>
+            }
+          </p>
+        </div>
       </div>
-      <button type="button" class="analyse" (click)="analyse()">Analyse lead</button>
+      <div class="hero-actions">
+        @if (current.owner) {
+          <p class="owner"><span>{{ ownerInitials() }}</span> Owner {{ current.owner }}</p>
+        }
+        <button type="button" class="analyse" (click)="analyse()">Analyse lead</button>
+      </div>
     </header>
 
-    <dl class="fields">
-      <div>
-        <dt>Company</dt>
-        <dd>{{ current.company }}</dd>
-      </div>
-      <div>
-        <dt>Email</dt>
-        <dd>{{ current.email }}</dd>
-      </div>
-      <div>
-        <dt>Phone</dt>
-        <dd>{{ current.phone }}</dd>
-      </div>
-      <div>
-        <dt>Enquiry Source</dt>
-        <dd>{{ current.source }}</dd>
-      </div>
-      <div>
-        <dt>Lead Status</dt>
-        <dd>{{ current.status }}</dd>
-      </div>
-      <div>
-        <dt>Lead Owner</dt>
-        <dd>{{ current.owner }}</dd>
-      </div>
-      <div>
-        <dt>Created</dt>
-        <dd>{{ current.createdDate | date: 'medium' }}</dd>
-      </div>
-      <div>
-        <dt>Last modified</dt>
-        <dd>{{ current.lastModified | date: 'medium' }}</dd>
-      </div>
-    </dl>
-
-    <section class="history">
-      <h3>Activity history</h3>
-      @if (activitiesLoading()) {
-        <p class="muted">Loading activities…</p>
-      } @else if (activitiesError()) {
-        <p class="error" role="alert">{{ activitiesError() }}</p>
-      } @else if (activities().length === 0) {
-        <p class="empty">There is no activity</p>
-      } @else {
-        <ul>
-          @for (activity of activities(); track activity.id) {
-            <li>
-              @if (activity.type) {
-                <span class="status">{{ activity.type }}</span>
-              }
-              <span>{{ activity.occurredAt | date: 'medium' }}</span>
-              <span>{{ activity.subject }}</span>
-            </li>
-          }
-        </ul>
+    <div class="pipeline">
+      @for (step of statusSteps(); track step) {
+        <span [class.active]="isCurrentStatus(step)">{{ step }}</span>
       }
-    </section>
+    </div>
+
+    <div class="metrics">
+      <article>
+        <p>Status</p>
+        <strong>{{ current.status || '—' }}</strong>
+        <small>{{ current.source || 'No source' }}</small>
+      </article>
+      <article>
+        <p>Days as lead</p>
+        <strong>{{ daysAsLead() ?? '—' }}</strong>
+        <small>
+          @if (current.createdDate) {
+            since {{ current.createdDate | date: 'd MMM yyyy' }}
+          } @else {
+            Created date missing
+          }
+        </small>
+      </article>
+      <article>
+        <p>Expected revenue</p>
+        <strong>—</strong>
+        <small>Not set</small>
+      </article>
+      <article>
+        <p>Open activities</p>
+        <strong>{{ activitiesError() ? '—' : activities().length }}</strong>
+        <small>
+          @if (activitiesError()) {
+            Activity unavailable
+          } @else if (activities().length) {
+            Recorded in PlayClay
+          } @else {
+            Nothing pending
+          }
+        </small>
+      </article>
+      <article>
+        <p>Last activity</p>
+        @if (lastActivity(); as latest) {
+          <strong>{{ latest.occurredAt | date: 'd MMM yyyy' }}</strong>
+          <small>{{ latest.subject || 'Activity recorded' }}</small>
+        } @else {
+          <strong>Never</strong>
+          <small>Nothing recorded yet</small>
+        }
+      </article>
+    </div>
+
+    <div class="layout">
+      <aside class="about">
+        <h3>About</h3>
+        <dl>
+          @if (visible(current.company)) {
+            <div>
+              <dt>Company</dt>
+              <dd>{{ display(current.company) }}</dd>
+            </div>
+          }
+          @if (visible(current.source)) {
+            <div>
+              <dt>Source</dt>
+              <dd>{{ display(current.source) }}</dd>
+            </div>
+          }
+          @if (visible(current.email)) {
+            <div>
+              <dt>Email</dt>
+              <dd>{{ display(current.email) }}</dd>
+            </div>
+          }
+          @if (visible(current.phone)) {
+            <div>
+              <dt>Phone</dt>
+              <dd>{{ display(current.phone) }}</dd>
+            </div>
+          }
+          @if (visible(current.createdDate)) {
+            <div>
+              <dt>Created</dt>
+              <dd>
+                @if (current.createdDate) {
+                  {{ current.createdDate | date: 'd MMM yyyy' }}
+                } @else {
+                  Missing
+                }
+              </dd>
+            </div>
+          }
+          @if (visible(current.status)) {
+            <div>
+              <dt>Status</dt>
+              <dd>{{ display(current.status) }}</dd>
+            </div>
+          }
+          @if (visible(current.owner)) {
+            <div>
+              <dt>Owner</dt>
+              <dd>{{ display(current.owner) }}</dd>
+            </div>
+          }
+          @if (visible(current.title)) {
+            <div>
+              <dt>Title</dt>
+              <dd>{{ display(current.title) }}</dd>
+            </div>
+          }
+          @if (visible(current.industry)) {
+            <div>
+              <dt>Industry</dt>
+              <dd>{{ display(current.industry) }}</dd>
+            </div>
+          }
+          @if (visible(current.rating)) {
+            <div>
+              <dt>Rating</dt>
+              <dd>{{ display(current.rating) }}</dd>
+            </div>
+          }
+          @if (visible(current.firstName)) {
+            <div>
+              <dt>First name</dt>
+              <dd>{{ display(current.firstName) }}</dd>
+            </div>
+          }
+          @if (visible(current.lastName)) {
+            <div>
+              <dt>Last name</dt>
+              <dd>{{ display(current.lastName) }}</dd>
+            </div>
+          }
+          @if (visible(current.lastModified)) {
+            <div>
+              <dt>Last modified</dt>
+              <dd>
+                @if (current.lastModified) {
+                  {{ current.lastModified | date: 'd MMM yyyy' }}
+                } @else {
+                  Missing
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (emptyFieldCount()) {
+          <button type="button" class="empty-toggle" (click)="toggleEmptyFields()">
+            @if (showEmptyFields()) {
+              Hide empty fields
+            } @else {
+              Show {{ emptyFieldCount() }} empty fields
+            }
+          </button>
+        }
+      </aside>
+
+      <section class="history">
+        <div class="history-head">
+          <div class="tabs">
+            <span class="tab active">Timeline</span>
+            <span class="tab">Activities · {{ activitiesError() ? '—' : activities().length }}</span>
+          </div>
+          <div class="chips">
+            <span class="chip active">All</span>
+            <span class="chip">Activities</span>
+          </div>
+        </div>
+
+        @if (activitiesLoading()) {
+          <p class="muted">Loading activity…</p>
+        } @else if (activitiesError()) {
+          <p class="error" role="alert">{{ activitiesError() }}</p>
+        } @else {
+          @if (activities().length === 0) {
+            <p class="empty">There is no activity</p>
+          }
+          @if (current.createdDate) {
+            <p class="month">{{ monthLabel(current.createdDate) }}</p>
+          }
+          <ul>
+            @for (activity of activities(); track activity.id) {
+              <li>
+                <span class="dot">{{ (activity.type || 'A').slice(0, 1) }}</span>
+                <div>
+                  <strong>{{ activity.subject || activity.type || 'Activity' }}</strong>
+                  @if (activity.type) {
+                    <p>{{ activity.type }}</p>
+                  }
+                </div>
+                <time>{{ activity.occurredAt ? (activity.occurredAt | date: 'd MMM yyyy') : 'Missing' }}</time>
+              </li>
+            }
+            @if (current.createdDate) {
+              <li>
+                <span class="dot">L</span>
+                <div>
+                  <strong>Lead created</strong>
+                </div>
+                <time>{{ current.createdDate | date: 'd MMM yyyy' }}</time>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <aside class="next-up">
+        <h3>Next up</h3>
+        @if (lastActivity(); as latest) {
+          <p>{{ latest.subject || latest.type || 'Recent activity' }}</p>
+        } @else {
+          <p>Nothing scheduled</p>
+        }
+      </aside>
+    </div>
   }
 </section>

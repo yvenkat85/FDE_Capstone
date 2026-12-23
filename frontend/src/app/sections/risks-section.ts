@@ -6,7 +6,9 @@ import { AiStatement } from '../models/lead';
   selector: 'app-risks-section',
   template: `
     <section class="section-card">
-      <h3>Risks and gaps</h3>
+      <div class="card-head">
+        <h3>Risks and gaps</h3>
+      </div>
       @if (loading()) {
         <p class="muted">Loading risks and gaps…</p>
       } @else if (error()) {
@@ -17,18 +19,28 @@ import { AiStatement } from '../models/lead';
         <ul>
           @for (statement of statements(); track statement.text) {
             <li>
-              <span>{{ statement.text }}</span>
-              <span class="status">{{ statement.sourceIds.join(', ') }}</span>
+              <span class="icon" [class.info]="isInfo(statement)">
+                {{ isInfo(statement) ? 'i' : '!' }}
+              </span>
+              <div>
+                <p class="title">{{ statement.text }}</p>
+                <p class="source">{{ statement.sourceIds.join(', ') }}</p>
+              </div>
             </li>
           }
         </ul>
       }
     </section>
   `,
-  styleUrl: './section-card.scss',
+  styleUrls: ['./section-card.scss', './risks-section.scss'],
 })
 export class RisksSection {
   readonly loading = input(false);
   readonly error = input<string | null>(null);
   readonly statements = input<AiStatement[]>([]);
+
+  isInfo(statement: AiStatement): boolean {
+    const text = statement.text.toLowerCase();
+    return text.includes('not available') || text.includes('does not provide');
+  }
 }

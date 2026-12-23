@@ -9,6 +9,20 @@
   margin-bottom: 1rem;
 }
 
+.sign-out {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d3b73;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sign-out:hover {
+  background: #f8fafc;
+}
+
 h2 {
   margin: 0;
   font-size: 1.15rem;

@@ -30,24 +30,37 @@ export interface FitCriterion {
   name: string;
   value: string | null;
   result: string;
+  rule?: string | null;
 }
 
 export interface LeadAnalysis {
   leadId: string;
   rulesVersion: string;
+  computedAt?: string | null;
   lead: {
     id: string;
     name: string | null;
     company: string | null;
     status: string | null;
+    title?: string | null;
+    industry?: string | null;
+    owner?: string | null;
+    source?: string | null;
+    rating?: string | null;
   };
   snapshot: {
+    name?: string | null;
+    title?: string | null;
+    company?: string | null;
     status: string | null;
     source: string | null;
     owner: string | null;
+    industry?: string | null;
+    rating?: string | null;
     leadAgeDays: number | null;
     completenessPercent: number;
     missingFields: string[];
+    completenessFieldCount?: number;
   };
   fit: {
     rulesVersion: string;

@@ -1,0 +1,59 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.stats strong {
+  display: block;
+  color: #111827;
+  font-size: 1.35rem;
+}
+
+.stats .warm {
+  color: #15803d;
+}
+
+.stats span {
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 0.7rem 1fr;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+.dot.recent {
+  background: #2563eb;
+}
+
+.subject {
+  margin: 0;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.when {
+  margin: 0.15rem 0 0;
+  color: #9ca3af;
+  font-size: 0.78rem;
+}

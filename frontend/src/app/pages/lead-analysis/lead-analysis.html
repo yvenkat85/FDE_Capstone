@@ -1,6 +1,4 @@
 <section class="analysis-page">
-  <p class="back"><a [routerLink]="['/leads', id()]">Back to lead details</a></p>
-
   @if (loading()) {
     <p class="muted">Loading analysis…</p>
   } @else if (error()) {
@@ -8,45 +6,70 @@
   } @else if (analysis(); as current) {
     <header class="hero">
       <div>
-        <h2>Lead Analysis</h2>
-        <p class="meta">
-          <span>{{ current.lead.name }}</span>
+        <p class="crumb">
+          Leads
           @if (current.lead.company) {
-            <span>{{ current.lead.company }}</span>
+            <span>/</span> {{ current.lead.company }}
           }
-          @if (current.lead.status) {
-            <span class="status">{{ current.lead.status }}</span>
-          }
+          <span>/</span> Analysis
         </p>
-        <p class="muted">ICP rules {{ current.rulesVersion }}</p>
+        <h2>
+          Lead analysis
+          @if (current.lead.name) {
+            · {{ current.lead.name }}@if (current.lead.company) {, {{ current.lead.company }}}
+          }
+        </h2>
+      </div>
+      <div class="hero-meta">
+        <span class="pill">Rules version {{ current.rulesVersion }}</span>
+        @if (computedLabel()) {
+          <span class="pill">Computed {{ computedLabel() }}</span>
+        }
+        <a class="back" [routerLink]="['/leads', id()]">Back to lead details</a>
       </div>
     </header>
 
     <div class="sections">
       <app-snapshot-section
+        class="snapshot"
         [status]="current.snapshot.status"
         [source]="current.snapshot.source"
         [owner]="current.snapshot.owner"
+        [name]="current.snapshot.name ?? current.lead.name"
+        [title]="current.snapshot.title ?? current.lead.title ?? null"
+        [company]="current.snapshot.company ?? current.lead.company"
+        [industry]="current.snapshot.industry ?? current.lead.industry ?? null"
         [leadAgeDays]="current.snapshot.leadAgeDays"
         [completenessPercent]="current.snapshot.completenessPercent"
         [missingFields]="current.snapshot.missingFields"
+        [completenessFieldCount]="current.snapshot.completenessFieldCount ?? 5"
       />
       <app-fit-section
+        class="fit"
         [label]="current.fit.label"
         [score]="current.fit.score"
         [rulesVersion]="current.fit.rulesVersion"
         [criteria]="current.fit.criteria"
       />
       <app-activity-section
+        class="activity"
         [activities]="current.activity.activities"
         [error]="current.activity.error"
+        [rulesVersion]="current.rulesVersion"
+        [rating]="current.snapshot.rating ?? current.lead.rating ?? null"
       />
       <app-ai-summary-section
+        class="summary"
         [error]="current.aiSummary.error"
         [statements]="current.aiSummary.statements"
       />
-      <app-risks-section [error]="current.risks.error" [statements]="current.risks.statements" />
+      <app-risks-section
+        class="risks"
+        [error]="current.risks.error"
+        [statements]="current.risks.statements"
+      />
       <app-next-best-action-section
+        class="action"
         [error]="current.nextBestAction.error"
         [label]="current.nextBestAction.action?.label ?? null"
         [reason]="current.nextBestAction.action?.reason ?? null"

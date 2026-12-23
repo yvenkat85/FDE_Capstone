@@ -79,10 +79,11 @@ def get_analysis(lead_id: str, request: Request) -> JSONResponse:
             }
         except AiUnavailable:
             ai_sections = _empty_ai("Analysis could not be generated")
-        cache = dict(record.get("cache") or {})
-        cache[lead_id] = {"ai": ai_sections}
-        record["cache"] = cache
-        request.app.state.session_store.put(session_id, record)
+        else:
+            cache = dict(record.get("cache") or {})
+            cache[lead_id] = {"ai": ai_sections}
+            record["cache"] = cache
+            request.app.state.session_store.put(session_id, record)
 
     decisions = record.get("decisions") or []
     decision = next((item for item in decisions if item.get("leadId") == lead_id), None)
@@ -101,11 +102,17 @@ def get_analysis(lead_id: str, request: Request) -> JSONResponse:
             "leadId": lead_id,
             "rulesVersion": RULES_VERSION,
             "model": getattr(_ai_client(request), "_model", None),
+            "computedAt": datetime.now(UTC).isoformat(),
             "lead": {
                 "id": lead.get("id"),
                 "name": lead.get("name"),
                 "company": lead.get("company"),
                 "status": lead.get("status"),
+                "title": lead.get("title"),
+                "industry": lead.get("industry"),
+                "owner": lead.get("owner"),
+                "source": lead.get("source"),
+                "rating": lead.get("rating"),
             },
             "snapshot": assess_snapshot(lead),
             "fit": assess_fit(lead),

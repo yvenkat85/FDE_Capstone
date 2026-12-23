@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 import logging
 import os
-from pathlib import Path
 from typing import Any
 
 import httpx
 
 from app.ai.redact import redact_lead
+from app.env import load_backend_env
 
 logger = logging.getLogger(__name__)
 
@@ -45,24 +45,13 @@ class AiUnavailable(Exception):
 
 
 def load_openai_key() -> str:
-    existing = os.environ.get("OPENAI_API_KEY", "").strip()
-    if existing:
-        return existing
-    for path in (
-        Path(__file__).resolve().parents[3] / ".env",
-        Path(__file__).resolve().parents[2] / ".env",
-    ):
-        if not path.exists():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            raw = line.strip()
-            if not raw or raw.startswith("#") or not raw.startswith("OPENAI_API_KEY"):
-                continue
-            _, _, value = raw.replace(":", "=", 1).partition("=")
-            key = value.strip().strip('"').strip("'")
-            if key:
-                return key
-    return ""
+    load_backend_env()
+    return os.environ.get("OPENAI_API_KEY", "").strip()
+
+
+def load_openai_model() -> str:
+    load_backend_env()
+    return os.environ.get("OPENAI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
 
 
 def build_payload(lead: dict[str, Any], activities: list[dict[str, Any]]) -> dict[str, Any]:
@@ -146,7 +135,7 @@ class OpenAiClient:
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._api_key = api_key if api_key is not None else load_openai_key()
-        self._model = model or os.environ.get("OPENAI_MODEL", DEFAULT_MODEL)
+        self._model = model or load_openai_model()
         self._timeout = timeout
         self._transport = transport
 

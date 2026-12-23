@@ -1,0 +1,43 @@
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1.3rem 1fr;
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: #fff4e5;
+  color: #d97706;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.icon.info {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.title {
+  margin: 0;
+  color: #111827;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.source {
+  margin: 0.2rem 0 0;
+  color: #9ca3af;
+  font-size: 0.78rem;
+}

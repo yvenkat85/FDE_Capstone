@@ -1,8 +1,15 @@
 @if (!isSignIn()) {
   <header class="app-header">
-    <h1>PlayClay · Lead Analysis</h1>
+    <a class="brand" routerLink="/leads">PlayClay CRM</a>
+    <nav>
+      <a routerLink="/leads" routerLinkActive="active">Leads</a>
+    </nav>
   </header>
 }
-<main [class.sign-in-main]="isSignIn()">
+<main
+  [class.sign-in-main]="isSignIn()"
+  [class.analysis-main]="isAnalysis()"
+  [class.details-main]="isLeadDetails()"
+>
   <router-outlet />
 </main>

@@ -1,20 +1,41 @@
 :host {
   display: block;
   min-height: 100vh;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
   color: #1f2933;
-  background: #fff;
+  background: #f4f6f8;
 }
 
 .app-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #d9d3c9;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.85rem 1.75rem;
+  border-bottom: 1px solid #e6e8ec;
   background: #fff;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.25rem;
+.brand {
+  color: #111827;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+nav a {
+  color: #9ca3af;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+nav a.active {
+  color: #111827;
   font-weight: 600;
 }
 
@@ -22,6 +43,8 @@ main {
   padding: 1.5rem;
 }
 
-.sign-in-main {
+.sign-in-main,
+.analysis-main,
+.details-main {
   padding: 0;
 }

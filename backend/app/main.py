@@ -10,6 +10,7 @@ from app.ai.gateway import OpenAiClient
 from app.api.analysis import router as analysis_router
 from app.api.leads import router as leads_router
 from app.api.session import router as session_router
+from app.env import load_backend_env
 from app.integrations.playclay_activities import (
     DEFAULT_ACTIVITY_PATH,
     PlayClayActivitiesClient,
@@ -32,6 +33,7 @@ def create_app(
     ai_client: OpenAiClient | None = None,
 ) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    load_backend_env()
     store = session_store or SessionStore()
     client = auth_client or PlayClayAuthClient(
         login_url=os.environ.get("PLAYCLAY_LOGIN_URL", DEFAULT_LOGIN_URL),

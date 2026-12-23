@@ -122,6 +122,16 @@ def test_load_openai_key_reads_environment(monkeypatch: pytest.MonkeyPatch) -> N
     assert load_openai_key() == "test-openai-key"
 
 
+def test_load_openai_key_reads_backend_env_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("OPENAI_API_KEY=file-openai-key\nOPENAI_MODEL=gpt-5.1\n", encoding="utf-8")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("app.env.ENV_PATH", env_file)
+    assert load_openai_key() == "file-openai-key"
+
+
 def _openai_client(handler) -> OpenAiClient:
     return OpenAiClient(
         api_key="test-openai-key",

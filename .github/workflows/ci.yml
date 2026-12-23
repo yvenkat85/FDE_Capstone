@@ -1,10 +1,12 @@
 # Lead Analysis pipeline
 #
-# Flow:  test (frontend and backend)  ->  build  ->  run on localhost
+# Flow:  test (frontend and backend)  ->  build  ->  deploy to GitHub Pages
 # Each stage starts only if the one before it passed.
 #
-# Localhost only: the last stage starts the app on the GitHub runner's own localhost,
-# checks that it answers, then stops. Nothing is published.
+# GitHub Pages hosts the frontend only. It cannot run the Python backend.
+#
+# One-time setup (repo admin): Settings > Pages > Source = "GitHub Actions", and
+# Settings > Environments > github-pages must allow the branches named in the deploy job.
 name: CI
 
 # Runs on every push to any branch. A newer commit does not cancel an older run.
@@ -20,7 +22,8 @@ env:
   PYTHON_VERSION: "3.13"
   LINT_COMMAND: npm run lint
   TEST_COMMAND: npm test # already headless, with no watch mode
-  BUILD_COMMAND: npm run build
+  # The site is served from /<repo-name>/, so the build needs that base path.
+  BUILD_COMMAND: npm run build -- --base-href /${{ github.event.repository.name }}/
   BUILD_ROOT: dist # folder inside APP_DIR that the build writes to
 
 permissions:
@@ -87,56 +90,43 @@ jobs:
       - name: Build the app
         working-directory: ${{ env.APP_DIR }}
         run: ${BUILD_COMMAND}
-      - name: Keep the build for review
-        uses: actions/upload-artifact@v4
+      - name: Locate the site folder
+        id: site
+        run: |
+          page=$(find "$APP_DIR/$BUILD_ROOT" -name index.html | head -n 1)
+          if [ -z "$page" ]; then echo "No index.html found under $APP_DIR/$BUILD_ROOT"; exit 1; fi
+          folder=$(dirname "$page")
+          cp "$folder/index.html" "$folder/404.html" # so direct links to a page still load
+          echo "path=$folder" >> "$GITHUB_OUTPUT"
+      - name: Package the site for Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: frontend-build
-          path: ${{ env.APP_DIR }}/${{ env.BUILD_ROOT }}
-          if-no-files-found: error
-          retention-days: 7
+          path: ${{ steps.site.outputs.path }}
 
-  run-localhost:
-    name: Run on localhost
+  deploy:
+    name: Deploy to GitHub Pages
     needs: build
+    # Only these branches replace the live site. Pull requests and other branches stop after the build.
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref_name == github.event.repository.default_branch || github.ref_name == 'CICD-deployment')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-          cache-dependency-path: ${{ env.API_DIR }}/requirements.txt
-      - name: Install dependencies
+      - name: Publish
+        id: publish
+        uses: actions/deploy-pages@v4
+      - name: Print the live link
+        env:
+          PAGE_URL: ${{ steps.publish.outputs.page_url }}
         run: |
-          npm ci --prefix "$APP_DIR"
-          pip install -r "$API_DIR/requirements.txt"
-      # Same start commands as README.md. No PlayClay or OpenAI call is made.
-      - name: Start the app and check it answers
-        run: |
-          trap 'echo "--- backend log"; cat backend.log; echo "--- frontend log"; cat frontend.log' ERR
-
-          (cd "$API_DIR" && exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > backend.log 2>&1 &
-          (cd "$APP_DIR" && exec npm start) > frontend.log 2>&1 &
-
-          wait_for() { curl -s -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$1"; }
-          wait_for http://127.0.0.1:8000/api/session
-          wait_for http://localhost:4200/
-
-          check() {
-            local name=$1 expected=$2 status
-            shift 2
-            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$@")
-            echo "$name: expected $expected, got $status"
-            [ "$status" = "$expected" ]
-          }
-          check "Site opens" 200 http://localhost:4200/
-          check "API refuses a visitor who is not signed in" 401 http://localhost:4200/api/leads
-          check "API rejects an empty sign-in" 400 -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4200/api/session
-
-          echo "The app ran on localhost and passed all checks." >> "$GITHUB_STEP_SUMMARY"
+          echo "Live link: $PAGE_URL"
+          printf '## Live site\n\n%s\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

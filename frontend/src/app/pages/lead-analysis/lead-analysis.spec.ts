@@ -193,14 +193,15 @@ describe('LeadAnalysisPage', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('100%');
   });
 
-  it('R5.AC1 every AI summary statement shows a source link', () => {
+  it('AI sections show their text without the raw source ids', () => {
     const fixture = createPage();
     http.expectOne('/api/leads/lead-complete/analysis').flush(ANALYSIS);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Status is Working.');
-    expect(text).toContain('field:status');
+    expect(text).toContain('Rating is missing.');
+    expect(text).not.toContain('field:');
     expect(text).toContain('Call the lead for first contact');
   });
 

@@ -88,6 +88,35 @@ def test_next_action_must_come_from_the_closed_list() -> None:
     assert "call_first_contact" in NEXT_ACTIONS
 
 
+@pytest.mark.parametrize("action_id", ["call_first_contact", "email_introduction"])
+@pytest.mark.parametrize(
+    ("status", "activities", "activities_loaded", "offered"),
+    [
+        ("Working", [], True, True),
+        ("Working", [{"id": "activity-1", "type": "Call"}], True, False),
+        ("Contacted", [], True, False),
+        ("Working", [], False, False),
+    ],
+)
+def test_first_contact_step_needs_a_lead_not_contacted_yet(
+    action_id: str, status: str, activities: list, activities_loaded: bool, offered: bool
+) -> None:
+    payload = build_payload({"status": status}, activities, activities_loaded)
+    grounded = ground_output(
+        {
+            "nextBestAction": {
+                "actionId": action_id,
+                "reason": f"Status is {status}.",
+                "sourceIds": ["field:status"],
+            },
+        },
+        payload,
+    )
+    assert (action_id in payload["allowedActions"]) is offered
+    assert (grounded["nextBestAction"] is not None) is offered
+    assert "re_engage" in payload["allowedActions"]
+
+
 def test_redact_lead_strips_name_email_and_phone() -> None:
     redacted = redact_lead(
         {"name": "Rep Lead", "email": "a@example.test", "phone": "1", "status": "New"}

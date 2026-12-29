@@ -67,7 +67,9 @@ def get_analysis(lead_id: str, request: Request) -> JSONResponse:
         ai_sections = cached["ai"]
     else:
         try:
-            generated = _ai_client(request).generate(build_payload(lead, activities))
+            generated = _ai_client(request).generate(
+                build_payload(lead, activities, activities_loaded=activity_error is None)
+            )
             ai_sections = {
                 "summary": {"error": None, "statements": generated["summary"]},
                 "risks": {"error": None, "statements": generated["risks"]},

@@ -41,6 +41,7 @@ class _StubAi:
 
     def generate(self, payload: dict) -> dict:
         self.calls += 1
+        self.payload = payload
         encoded = str(payload)
         assert "lead.one@example.test" not in encoded
         assert "Rep Lead" not in encoded
@@ -222,8 +223,12 @@ def test_next_action_without_cached_recommendation_returns_404() -> None:
 
 
 def test_activity_failure_still_returns_analysis() -> None:
-    response = _client(_lead(), activity_status=500).get(f"/api/leads/{LEAD_ID}/analysis")
+    stub = _StubAi()
+    response = _client(_lead(), ai_client=stub, activity_status=500).get(
+        f"/api/leads/{LEAD_ID}/analysis"
+    )
     assert response.status_code == 200
+    assert "call_first_contact" not in stub.payload["allowedActions"]
     assert response.json()["activity"]["error"] == "Activity could not be loaded"
 
 

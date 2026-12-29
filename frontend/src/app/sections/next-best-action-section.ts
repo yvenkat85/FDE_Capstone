@@ -14,7 +14,6 @@ import { Component, input, output } from '@angular/core';
           <strong>{{ label() }}</strong>
         </p>
         <p>{{ reason() }}</p>
-        <p class="status">{{ sourceIds().join(', ') }}</p>
         @if (decision()) {
           <p>Your decision: {{ decision() }}</p>
         } @else {
@@ -38,7 +37,6 @@ export class NextBestActionSection {
   readonly error = input<string | null>(null);
   readonly label = input<string | null>(null);
   readonly reason = input<string | null>(null);
-  readonly sourceIds = input<string[]>([]);
   readonly decision = input<string | null>(null);
   readonly saveError = input<string | null>(null);
   readonly decide = output<'accept' | 'dismiss'>();

@@ -18,7 +18,6 @@ import { AiStatement } from '../models/lead';
           @for (statement of statements(); track statement.text) {
             <li>
               <span>{{ statement.text }}</span>
-              <span class="status">{{ statement.sourceIds.join(', ') }}</span>
             </li>
           }
         </ul>

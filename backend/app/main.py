@@ -1,4 +1,4 @@
-"""Localhost FastAPI entry point."""
+"""FastAPI entry point, for localhost and for the hosted service."""
 
 import logging
 import os
@@ -54,9 +54,13 @@ def create_app(
     app.state.activities_client = activities
     app.state.ai_client = ai_client or OpenAiClient()
 
+    allowed_origins = ["http://localhost:4200", "http://127.0.0.1:4200"]
+    frontend_origin = os.environ.get("FRONTEND_ORIGIN")
+    if frontend_origin:
+        allowed_origins = [frontend_origin]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type"],
@@ -64,6 +68,12 @@ def create_app(
     app.include_router(session_router, prefix="/api")
     app.include_router(leads_router, prefix="/api")
     app.include_router(analysis_router, prefix="/api")
+
+    @app.get("/api/health")
+    def health() -> dict[str, str | None]:
+        # The pipeline compares the commit to know when a new version is live.
+        return {"status": "ok", "commit": os.environ.get("RENDER_GIT_COMMIT")}
+
     return app
 
 

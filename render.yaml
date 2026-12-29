@@ -1,0 +1,20 @@
+# Render Blueprint: runs the Python backend only. GitHub Pages hosts the frontend.
+services:
+  - type: web
+    name: lead-analysis-api
+    runtime: python
+    plan: free
+    region: singapore # cannot be changed after creation
+    branch: CICD-deployment
+    autoDeployTrigger: "off" # ci.yml starts each deploy, after the tests and build pass
+    buildCommand: pip install -r backend/requirements.txt
+    # One process only: sessions live in memory (design.md ADR-3). Render sets PORT.
+    startCommand: cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: FRONTEND_ORIGIN # the only website allowed to call this API
+        value: https://yvenkat85.github.io
+      - key: OPENAI_API_KEY
+        sync: false # Render asks for the value; it is never stored in the repo

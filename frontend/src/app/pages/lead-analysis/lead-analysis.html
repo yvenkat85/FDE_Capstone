@@ -50,7 +50,6 @@
         [error]="current.nextBestAction.error"
         [label]="current.nextBestAction.action?.label ?? null"
         [reason]="current.nextBestAction.action?.reason ?? null"
-        [sourceIds]="current.nextBestAction.action?.sourceIds ?? []"
         [decision]="current.nextBestAction.decision"
         [saveError]="decisionError()"
         (decide)="decide($event)"

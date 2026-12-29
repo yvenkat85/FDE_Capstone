@@ -27,6 +27,9 @@ NEXT_ACTIONS = {
     "check_duplicate": "Check for a duplicate record before contact",
 }
 
+# These only make sense for a lead that nobody has contacted yet.
+FIRST_CONTACT_ACTIONS = {"call_first_contact", "email_introduction"}
+
 PROMPT = """You write grounded lead analysis. Use only the supplied source data.
 Return JSON with keys summary, risks and nextBestAction.
 summary and risks are arrays of {text, sourceIds}.
@@ -34,8 +37,8 @@ nextBestAction is {actionId, reason, sourceIds} or null.
 Every statement must cite sourceIds from the payload.
 Do not invent facts, names, emails, phones, budgets or dates.
 Do not include email text, call scripts or suggested wording.
-nextBestAction.actionId must be one of: call_first_contact, email_introduction,
-research_account, assign_owner, re_engage, check_duplicate.
+nextBestAction.actionId must be one of the keys in allowedActions.
+Return null for nextBestAction if none of them suits the lead.
 Keep the summary to 120 words or fewer.
 """
 
@@ -65,7 +68,22 @@ def load_openai_key() -> str:
     return ""
 
 
-def build_payload(lead: dict[str, Any], activities: list[dict[str, Any]]) -> dict[str, Any]:
+def allowed_actions(
+    lead: dict[str, Any], activities: list[dict[str, Any]], activities_loaded: bool = True
+) -> dict[str, str]:
+    """Leave out first-contact steps unless the lead is known not to have been contacted."""
+    status = str(lead.get("status") or "").strip().casefold()
+    not_contacted = activities_loaded and not activities and status != "contacted"
+    return {
+        action_id: label
+        for action_id, label in NEXT_ACTIONS.items()
+        if not_contacted or action_id not in FIRST_CONTACT_ACTIONS
+    }
+
+
+def build_payload(
+    lead: dict[str, Any], activities: list[dict[str, Any]], activities_loaded: bool = True
+) -> dict[str, Any]:
     fields = redact_lead(lead)
     sources = {f"field:{key}": value for key, value in fields.items() if key != "id"}
     activity_sources = []
@@ -83,7 +101,12 @@ def build_payload(lead: dict[str, Any], activities: list[dict[str, Any]]) -> dic
                 "subject": activity.get("subject"),
             }
         )
-    return {"fields": fields, "activities": activity_sources, "sources": sources}
+    return {
+        "fields": fields,
+        "activities": activity_sources,
+        "sources": sources,
+        "allowedActions": allowed_actions(lead, activities, activities_loaded),
+    }
 
 
 def _valid_statement(item: Any, sources: dict[str, Any]) -> dict[str, Any] | None:
@@ -127,7 +150,7 @@ def ground_output(raw: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any
             {"text": action.get("reason"), "sourceIds": action.get("sourceIds")},
             sources,
         )
-        if action_id in NEXT_ACTIONS and reason is not None:
+        if action_id in (payload.get("allowedActions") or {}) and reason is not None:
             grounded_action = {
                 "actionId": action_id,
                 "label": NEXT_ACTIONS[action_id],

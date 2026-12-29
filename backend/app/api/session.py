@@ -1,5 +1,7 @@
 """Session APIs. The PlayClay token never leaves the server."""
 
+import os
+
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -14,6 +16,24 @@ SESSION_COOKIE = "session_id"
 class SessionCreateRequest(BaseModel):
     userName: str = ""
     password: str = ""
+
+
+def _write_cookie(response: JSONResponse, value: str, max_age: int | None = None) -> None:
+    # FRONTEND_ORIGIN is set only when the site is hosted on a different domain from this API.
+    # The browser then needs a cross-site cookie. "Partitioned" ties it to that one site, and is
+    # added by hand because Python 3.13 cannot write it.
+    hosted = bool(os.environ.get("FRONTEND_ORIGIN"))
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=value,
+        max_age=max_age,
+        httponly=True,
+        samesite="none" if hosted else "lax",
+        secure=hosted,
+        path="/",
+    )
+    if hosted:
+        response.headers["set-cookie"] += "; Partitioned"
 
 
 def _auth(request: Request) -> AuthService:
@@ -38,14 +58,7 @@ def create_session(payload: SessionCreateRequest, request: Request) -> JSONRespo
         )
 
     response = JSONResponse(status_code=200, content={"signedIn": True})
-    response.set_cookie(
-        key=SESSION_COOKIE,
-        value=session_id,
-        httponly=True,
-        samesite="lax",
-        secure=False,
-        path="/",
-    )
+    _write_cookie(response, session_id)
     return response
 
 
@@ -65,5 +78,5 @@ def delete_session(request: Request) -> JSONResponse:
         return JSONResponse(status_code=401, content={"detail": "Not signed in"})
     auth.clear_session(session_id)
     cleared = JSONResponse(status_code=200, content={"signedIn": False})
-    cleared.delete_cookie(SESSION_COOKIE, path="/")
+    _write_cookie(cleared, "", max_age=0)
     return cleared

@@ -37,17 +37,20 @@ export class LeadAnalysisPage implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly decisionError = signal<string | null>(null);
+  readonly computedLabel = signal<string | null>(null);
 
   ngOnInit(): void {
     const leadId = this.id();
     this.leadsApi.analysis(leadId).subscribe({
       next: (analysis) => {
         this.analysis.set(analysis);
+        this.computedLabel.set(this.formatComputed(analysis.computedAt));
         this.loading.set(false);
         this.error.set(null);
       },
       error: (err: unknown) => {
         this.analysis.set(null);
+        this.computedLabel.set(null);
         this.loading.set(false);
         this.context.clear();
         this.error.set(this.message(err));
@@ -71,6 +74,24 @@ export class LeadAnalysisPage implements OnInit {
       error: () => {
         this.decisionError.set('The decision was not saved');
       },
+    });
+  }
+
+  private formatComputed(value: string | null | undefined): string | null {
+    if (!value) {
+      return null;
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      return null;
+    }
+    return parsed.toLocaleString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
     });
   }
 

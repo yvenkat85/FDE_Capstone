@@ -1,0 +1,87 @@
+h3 {
+  margin-bottom: 0.9rem;
+}
+
+.snapshot-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16.5rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.95rem 1.1rem;
+  margin: 0;
+}
+
+dt {
+  color: #9ca3af;
+  font-size: 0.78rem;
+}
+
+dd {
+  margin: 0.2rem 0 0;
+  color: #111827;
+  font-weight: 600;
+}
+
+.completeness {
+  padding: 0.9rem 1rem;
+  border: 1px solid #f3e0c8;
+  border-radius: 12px;
+  background: #fff8ef;
+}
+
+.completeness-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #b45309;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.completeness-head strong {
+  font-size: 1.35rem;
+}
+
+.bar {
+  height: 0.45rem;
+  margin: 0.65rem 0 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f3e0c8;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #f59e0b;
+}
+
+.missing-line,
+.filled {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.missing-line {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.filled {
+  margin-top: 0.25rem;
+  color: #9a7040;
+}
+
+@media (max-width: 960px) {
+  .snapshot-layout,
+  dl {
+    grid-template-columns: 1fr 1fr;
+  }
+}

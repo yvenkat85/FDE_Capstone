@@ -55,6 +55,10 @@ export class LeadsPage implements OnInit {
     void this.router.navigate(['/leads', lead.id]);
   }
 
+  signOut(): void {
+    void this.router.navigateByUrl('/sign-in');
+  }
+
   previous(): void {
     if (this.offset() === 0) {
       return;

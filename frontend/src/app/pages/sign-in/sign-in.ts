@@ -22,15 +22,9 @@ export class SignInPage {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly passwordVisible = signal(false);
-  readonly resetHint = signal(false);
 
   togglePassword(): void {
     this.passwordVisible.update((visible) => !visible);
-  }
-
-  showResetHint(event: Event): void {
-    event.preventDefault();
-    this.resetHint.set(true);
   }
 
   submit(): void {

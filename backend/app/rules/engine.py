@@ -81,6 +81,11 @@ def _norm(value: str) -> str:
     return " ".join(value.casefold().split())
 
 
+def _rule_text(criterion: dict[str, Any]) -> str:
+    values = sorted(str(item) for item in criterion["match"])
+    return ", ".join(item[:1].upper() + item[1:] for item in values)
+
+
 def _result_for(criterion: dict[str, Any], value: str | None) -> str:
     if value is None:
         return "Not available"
@@ -118,6 +123,7 @@ def assess_fit(lead: dict[str, Any]) -> dict[str, Any]:
                 "value": value,
                 "result": result,
                 "weight": criterion["weight"],
+                "rule": _rule_text(criterion),
             }
         )
         if points is None:
@@ -174,13 +180,17 @@ def assess_snapshot(lead: dict[str, Any]) -> dict[str, Any]:
         else:
             filled += 1
     return {
+        "name": _text(lead.get("name")),
+        "title": _text(lead.get("title")),
+        "company": values["company"],
         "status": _text(lead.get("status")),
         "source": _text(lead.get("source")),
         "owner": _text(lead.get("owner")),
+        "industry": _text(lead.get("industry")),
         "leadAgeDays": _lead_age_days(_text(lead.get("createdDate"))),
         "completenessPercent": int((filled / len(COMPLETENESS_FIELDS)) * 100),
         "missingFields": missing,
         "email": values["email"],
         "rating": values["rating"],
-        "company": values["company"],
+        "completenessFieldCount": len(COMPLETENESS_FIELDS),
     }

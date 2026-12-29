@@ -1,27 +1,84 @@
 :host {
-  display: flex;
-  justify-content: center;
+  display: block;
   min-height: 100vh;
   background: #fff;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(20rem, 1.05fr) minmax(22rem, 0.95fr);
+  min-height: 100vh;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  padding: 1.8rem 2.5rem 1.4rem;
+  background: #eef3fb;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #1d3b73;
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.logo {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.hero h2 {
+  margin: 2.2rem 0 0.7rem;
+  color: #1d3b73;
+  font-size: 1.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hero-copy {
+  max-width: 26rem;
+  margin: 0 auto;
+  color: #7b8798;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.illustration {
+  width: min(100%, 28rem);
+  max-height: 18rem;
+  margin: 1rem auto 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 3.4rem 3.5rem 1.2rem;
+  background: #fff;
 }
 
 .sign-in {
-  width: min(100%, 34rem);
-  padding: 4.5rem 1.5rem 2rem;
+  width: min(100%, 28rem);
+  margin: 0 auto;
 }
 
 h1 {
-  margin: 0 0 0.6rem;
-  color: #12324d;
-  font-size: 2.4rem;
+  margin: 0 0 0.45rem;
+  color: #1d3b73;
+  font-size: 2.15rem;
   font-weight: 700;
 }
 
 .subtitle {
-  margin: 0 0 2.2rem;
+  margin: 0 0 1.8rem;
   color: #b0b0b0;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
 .notice {
@@ -32,16 +89,16 @@ h1 {
 form {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1rem;
 }
 
 input {
   width: 100%;
   box-sizing: border-box;
-  padding: 1rem 1.1rem;
+  padding: 0.95rem 1rem;
   border: 1px solid #d9d9d9;
-  border-radius: 6px;
-  font-size: 1rem;
+  border-radius: 4px;
+  font-size: 0.98rem;
   color: #333;
 }
 
@@ -78,22 +135,15 @@ input::placeholder {
   height: 1.25rem;
 }
 
-.forgot {
-  align-self: flex-end;
-  color: #12324d;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
 .submit {
   width: 100%;
-  margin-top: 0.4rem;
-  padding: 0.95rem 1rem;
+  margin-top: 0.35rem;
+  padding: 0.9rem 1rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #8d8d8d;
   color: #fff;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   cursor: pointer;
 }
 
@@ -102,10 +152,41 @@ input::placeholder {
   cursor: default;
 }
 
+.copyright {
+  margin: auto 0 0;
+  padding-top: 2rem;
+  color: #c0c4cc;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 1.5rem 1.25rem 1rem;
+  }
+
+  .hero h2 {
+    margin-top: 1.5rem;
+  }
+
+  .illustration {
+    display: none;
+  }
+
+  .panel {
+    min-height: auto;
+    padding: 2rem 1.25rem 1.5rem;
+  }
 }

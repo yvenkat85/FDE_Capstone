@@ -6,7 +6,7 @@
 #
 # One-time setup:
 #   Settings > Pages > Source = "GitHub Actions"
-#   Settings > Environments > github-pages must allow the CICD-deployment branch
+#   Settings > Environments > github-pages must allow the feature/lead-analysis branch
 #   Settings > Secrets and variables > Actions:
 #     Secret   RENDER_DEPLOY_HOOK_URL  Render service > Settings > Deploy Hook
 #     Variable RENDER_API_URL          the backend address, https://<name>.onrender.com
@@ -30,7 +30,7 @@ env:
   BUILD_ROOT: dist # folder inside APP_DIR that the build writes to
   API_URL: ${{ vars.RENDER_API_URL }}
   # Only this branch goes live. Keep it the same as "branch" in render.yaml.
-  GOES_LIVE: ${{ github.event_name != 'pull_request' && github.ref_name == 'CICD-deployment' }}
+  GOES_LIVE: ${{ github.event_name != 'pull_request' && github.ref_name == 'feature/lead-analysis' }}
 
 permissions:
   contents: read

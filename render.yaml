@@ -5,7 +5,7 @@ services:
     runtime: python
     plan: free
     region: singapore # cannot be changed after creation
-    branch: CICD-deployment
+    branch: feature/lead-analysis
     autoDeployTrigger: "off" # ci.yml starts each deploy, after the tests and build pass
     buildCommand: pip install -r backend/requirements.txt
     # One process only: sessions live in memory (design.md ADR-3). Render sets PORT.
